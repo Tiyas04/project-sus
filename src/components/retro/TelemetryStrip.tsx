@@ -2,6 +2,13 @@
 
 import { useEffect, useState } from "react";
 
+export interface TelemetryStripProps {
+  facultyCount: number;
+  labsCount: number;
+  alumniCount: number;
+  issuesCount: number;
+}
+
 interface TelemetryStat {
   code: string;
   label: string;
@@ -11,43 +18,48 @@ interface TelemetryStat {
   textColor: string;
 }
 
-const STATS: TelemetryStat[] = [
-  {
-    code: "FAC-01",
-    label: "Faculty & Lab Leads",
-    target: 14,
-    suffix: "+",
-    barColor: "bg-red",
-    textColor: "text-red",
-  },
-  {
-    code: "LAB-02",
-    label: "Active Research Labs",
-    target: 4,
-    suffix: "",
-    barColor: "bg-teal",
-    textColor: "text-teal",
-  },
-  {
-    code: "ALU-03",
-    label: "Alumni Chapters",
-    target: 12,
-    suffix: "",
-    barColor: "bg-cobalt",
-    textColor: "text-cobalt",
-  },
-  {
-    code: "ZIN-04",
-    label: "Ec-ho Pulse Issues",
-    target: 2,
-    suffix: " PDF",
-    barColor: "bg-mustard",
-    textColor: "text-orange",
-  },
-];
-
-export function TelemetryStrip() {
+export function TelemetryStrip({
+  facultyCount,
+  labsCount,
+  alumniCount,
+  issuesCount,
+}: TelemetryStripProps) {
   const [progress, setProgress] = useState(0);
+
+  const stats: TelemetryStat[] = [
+    {
+      code: "FAC-01",
+      label: "Faculty & Lab Leads",
+      target: facultyCount,
+      suffix: "",
+      barColor: "bg-red",
+      textColor: "text-red",
+    },
+    {
+      code: "LAB-02",
+      label: "Active Research Labs",
+      target: labsCount,
+      suffix: "",
+      barColor: "bg-teal",
+      textColor: "text-teal",
+    },
+    {
+      code: "ALU-03",
+      label: "Alumni Chapters",
+      target: alumniCount,
+      suffix: "",
+      barColor: "bg-cobalt",
+      textColor: "text-cobalt",
+    },
+    {
+      code: "ZIN-04",
+      label: "Ec-ho Pulse Issues",
+      target: issuesCount,
+      suffix: " PDF",
+      barColor: "bg-mustard",
+      textColor: "text-orange",
+    },
+  ];
 
   useEffect(() => {
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -68,7 +80,7 @@ export function TelemetryStrip() {
 
   return (
     <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-      {STATS.map((stat) => {
+      {stats.map((stat) => {
         const val = Math.round(stat.target * progress);
         return (
           <div

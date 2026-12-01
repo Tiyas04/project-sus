@@ -67,6 +67,7 @@ export default async function HomePage() {
   const moreCampusStories = campusStories.slice(1, 5);
 
   const facultyProfiles = peopleProfiles.filter((p) => p.category === "Faculty");
+  const alumniProfiles = peopleProfiles.filter((p) => p.category === "Alumni");
   const communityProfiles = peopleProfiles.filter((p) => p.category !== "Faculty").slice(0, 4);
   const latestNews = departmentNews.slice(0, 3);
 
@@ -212,7 +213,12 @@ export default async function HomePage() {
           <div className="grid items-start gap-6 lg:grid-cols-12">
             <div className="space-y-6 lg:col-span-7">
               <InteractiveSignalDeck />
-              <TelemetryStrip />
+              <TelemetryStrip
+                facultyCount={facultyProfiles.length}
+                labsCount={departmentLabs.length}
+                alumniCount={alumniProfiles.length}
+                issuesCount={issues.length}
+              />
             </div>
 
             <div className="grid gap-6 sm:grid-cols-2 lg:col-span-5 lg:grid-cols-2 lg:items-start">
