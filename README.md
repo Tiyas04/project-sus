@@ -93,9 +93,11 @@ IMAGEKIT_URL_ENDPOINT=https://ik.imagekit.io/your-imagekit-id
 
 3. **Enable Google Login (Supabase Auth)**:
    - Open **Supabase Dashboard -> Authentication -> Providers -> Google**, enable Google, and paste your Google Cloud OAuth Client ID and Client Secret.
-   - Under **Authentication -> URL Configuration -> Redirect URLs**, add:
-     - `http://localhost:3000/auth/callback`
-     - `https://your-production-domain.com/auth/callback`
+   - Under **Authentication -> URL Configuration**:
+     - Set **Site URL** to `https://project-sus-tan.vercel.app` (or `http://localhost:3000` for local-only dev)
+     - Under **Redirect URLs**, add:
+       - `http://localhost:3000/auth/callback`
+       - `https://project-sus-tan.vercel.app/auth/callback`
 
 ---
 

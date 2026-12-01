@@ -78,10 +78,11 @@ function AdminLoginContent() {
     }
 
     setGoogleBusy(true);
+    const redirectTo = new URL("/auth/callback", window.location.origin).toString();
     const { error } = await supabase.auth.signInWithOAuth({
       provider: "google",
       options: {
-        redirectTo: `${window.location.origin}/auth/callback`,
+        redirectTo,
       },
     });
     if (error) {

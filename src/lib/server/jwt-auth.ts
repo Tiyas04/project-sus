@@ -2,6 +2,7 @@ import "server-only";
 import crypto from "node:crypto";
 import bcrypt from "bcryptjs";
 import { cookies } from "next/headers";
+import type { NextResponse } from "next/server";
 import { SignJWT, jwtVerify } from "jose";
 import type { EditorialUser } from "@/types/editorial";
 import { getSupabaseAdmin } from "./supabase";
@@ -95,25 +96,29 @@ export async function issueAuthTokensAndPersist(user: EditorialUser): Promise<{
   return { accessToken, refreshToken };
 }
 
+function buildAuthCookieOptions(maxAge: number) {
+  return {
+    httpOnly: true,
+    sameSite: "lax" as const,
+    secure: process.env.NODE_ENV === "production",
+    path: "/",
+    maxAge,
+  };
+}
+
+export function applyAuthCookiesToResponse(
+  response: NextResponse,
+  accessToken: string,
+  refreshToken: string,
+): void {
+  response.cookies.set(ACCESS_COOKIE, accessToken, buildAuthCookieOptions(ACCESS_TTL_SECONDS));
+  response.cookies.set(REFRESH_COOKIE, refreshToken, buildAuthCookieOptions(REFRESH_TTL_SECONDS));
+}
+
 export async function setAuthCookies(accessToken: string, refreshToken: string): Promise<void> {
   const store = await cookies();
-  const isProd = process.env.NODE_ENV === "production";
-
-  store.set(ACCESS_COOKIE, accessToken, {
-    httpOnly: true,
-    sameSite: "lax",
-    secure: isProd,
-    path: "/",
-    maxAge: ACCESS_TTL_SECONDS,
-  });
-
-  store.set(REFRESH_COOKIE, refreshToken, {
-    httpOnly: true,
-    sameSite: "lax",
-    secure: isProd,
-    path: "/",
-    maxAge: REFRESH_TTL_SECONDS,
-  });
+  store.set(ACCESS_COOKIE, accessToken, buildAuthCookieOptions(ACCESS_TTL_SECONDS));
+  store.set(REFRESH_COOKIE, refreshToken, buildAuthCookieOptions(REFRESH_TTL_SECONDS));
 }
 
 export async function clearAuthCookies(): Promise<void> {
