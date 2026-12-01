@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" fill="none" role="img" aria-label="Oscilloscope screen photo essay illustration">
+  <rect width="800" height="600" fill="#2A1B18"/>
+  <rect x="60" y="60" width="680" height="480" rx="22" fill="#37221E" stroke="#D9BFAE" stroke-width="4"/>
+  <rect x="95" y="95" width="440" height="360" rx="14" fill="#19100E" stroke="#765F55" stroke-width="3"/>
+  <path d="M95 185 H535 M95 275 H535 M95 365 H535 M205 95 V455 M315 95 V455 M425 95 V455" stroke="#765F55" stroke-width="1" opacity="0.45"/>
+  <path d="M110 275 C160 150 220 150 270 275 C320 400 380 400 430 275 C460 200 495 200 520 275" stroke="#E66A2C" stroke-width="6" stroke-linecap="round"/>
+  <path d="M110 275 H170 V185 H270 V365 H370 V185 H470 V275 H520" stroke="#FFF4E6" stroke-width="3" stroke-linejoin="round" opacity="0.75"/>
+  <!-- Dials -->
+  <circle cx="635" cy="165" r="38" fill="#F2E2CF" stroke="#2A1B18" stroke-width="4"/>
+  <line x1="635" y1="165" x2="658" y2="142" stroke="#B8322A" stroke-width="5" stroke-linecap="round"/>
+  <circle cx="635" cy="275" r="38" fill="#F2E2CF" stroke="#2A1B18" stroke-width="4"/>
+  <line x1="635" y1="275" x2="612" y2="255" stroke="#E66A2C" stroke-width="5" stroke-linecap="round"/>
+  <rect x="595" y="365" width="80" height="40" rx="8" fill="#B8322A"/>
+  <text x="635" y="390" text-anchor="middle" font-family="monospace" font-size="14" font-weight="700" fill="#FFF4E6">TRIG</text>
+</svg>

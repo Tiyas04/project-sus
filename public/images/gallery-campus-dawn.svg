@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" fill="none" role="img" aria-label="NIT Rourkela campus dawn arch illustration">
+  <rect width="800" height="600" fill="#FFF4E6"/>
+  <rect x="24" y="24" width="752" height="552" rx="16" fill="#F2E2CF" stroke="#2A1B18" stroke-width="3"/>
+  <!-- Sunburst -->
+  <circle cx="400" cy="240" r="140" fill="#E66A2C"/>
+  <circle cx="400" cy="240" r="95" fill="#B8322A"/>
+  <!-- Campus Buildings -->
+  <path d="M60 520 V350 H210 V270 H270 V215 L310 175 L350 215 V270 H450 V215 L490 175 L530 215 V270 H590 V350 H740 V520 Z" fill="#2A1B18"/>
+  <rect x="292" y="325" width="36" height="65" rx="18" fill="#FFF4E6"/>
+  <rect x="472" y="325" width="36" height="65" rx="18" fill="#FFF4E6"/>
+  <rect x="374" y="360" width="52" height="160" rx="26" fill="#E66A2C"/>
+  <text x="400" y="555" text-anchor="middle" font-family="monospace" font-size="14" font-weight="700" fill="#765F55">GOLDEN HOUR · ECE BLOCK</text>
+</svg>

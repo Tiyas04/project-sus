@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" fill="none" role="img" aria-label="Made in ECE breadboard prototype illustration">
+  <rect width="800" height="500" fill="#FFF4E6"/>
+  <rect x="24" y="24" width="752" height="452" rx="14" fill="#F2E2CF" stroke="#2A1B18" stroke-width="3"/>
+  <!-- Breadboard -->
+  <rect x="120" y="120" width="560" height="260" rx="16" fill="#FFFCF7" stroke="#2A1B18" stroke-width="4"/>
+  <line x1="150" y1="156" x2="650" y2="156" stroke="#B8322A" stroke-width="4"/>
+  <line x1="150" y1="344" x2="650" y2="344" stroke="#E66A2C" stroke-width="4"/>
+  <rect x="150" y="242" width="500" height="16" fill="#D9BFAE"/>
+  <!-- Jumper Wires -->
+  <path d="M210 190 C210 110 350 110 350 190" stroke="#B8322A" stroke-width="7" stroke-linecap="round"/>
+  <path d="M290 310 C290 390 470 390 470 310" stroke="#E66A2C" stroke-width="7" stroke-linecap="round"/>
+  <path d="M430 190 C430 120 580 120 580 210" stroke="#2A1B18" stroke-width="7" stroke-linecap="round"/>
+  <!-- DIP IC on Breadboard -->
+  <rect x="330" y="214" width="130" height="72" rx="6" fill="#2A1B18"/>
+  <circle cx="348" cy="250" r="7" fill="#765F55"/>
+  <text x="400" y="255" text-anchor="middle" font-family="monospace" font-size="14" font-weight="700" fill="#FFF4E6">NE555</text>
+  <!-- Glowing LED -->
+  <circle cx="585" cy="245" r="24" fill="#E66A2C" opacity="0.3"/>
+  <circle cx="585" cy="245" r="14" fill="#B8322A" stroke="#2A1B18" stroke-width="3"/>
+</svg>
