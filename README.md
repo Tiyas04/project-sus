@@ -33,10 +33,11 @@ Built with a sharp-square **retro editorial aesthetic**, a live multi-palette th
   - Passwords are hashed with **bcrypt** (`bcryptjs`, cost 12; compatible with PostgreSQL `pgcrypto` `$2a$`/`$2b$` hashes).
   - Sessions issue HTTP-only HS256 **JWT Access + Refresh tokens** (`jose`) stored in `ece_access_token` and `ece_refresh_token` cookies with single-use hashed refresh token rotation in `public.refresh_tokens`.
 
-### 4. Editorial Studio, Sheet Uploads & Dual Image Storage (`/admin`)
+### 4. Editorial Studio, Mastersheet Hub & Dual Image Storage (`/admin`, `/admin/mastersheet`)
 - **Unverified Queue**: Approve (`Verify & Publish`) or reject public submissions directly into `achievements`, `campus_stories`, or `department_news`.
 - **Single-Item CMS & PDF Uploads**: Admin and approved Editorial Team members upload Issue PDFs, Events, News, Achievements, HoD/Leadership Notes, People, Faculty Labs, Gallery Photos, and Campus Stories.
 - **Bulk Sheet Upload (`.xlsx`, `.xls`, `.csv`)**: Every CMS section includes downloadable CSV/XLSX templates, browser-side row preview (`SheetUploadPanel`), and validated batch import via `/api/cms/[resource]/import`.
+- **All-Fields Mastersheet Hub (`/admin/mastersheet`)**: Dedicated page to upload a single **multi-tab `.xlsx` workbook** or **unified flat `.csv`** covering all 9 CMS sections at once, preview extracted & validated rows per section, download starter templates, or export live Supabase tables to Excel.
 - **Dual Media Storage**:
   - Newsletter Issue PDFs are stored in Supabase Storage bucket `ece-rnc-issues`.
   - Images support **Supabase Storage Bucket (`ece-rnc-media`)**, **ImageKit CDN**, or **Dual Sync (Bucket + ImageKit)** selectable right inside the Editorial Studio.
@@ -114,9 +115,43 @@ IMAGEKIT_URL_ENDPOINT=https://ik.imagekit.io/your-imagekit-id
 | `/api/submissions` | `GET`, `POST` | Public submission of unverified drafts/nominations; authenticated queue listing |
 | `/api/submissions/[id]` | `PATCH` | Admin/Editorial Team approval or rejection of unverified submissions |
 | `/api/cms/[resource]` | `GET`, `POST`, `DELETE` | CRUD for `issues`, `events`, `news`, `achievements`, `people`, `labs`, `gallery`, `campus`, `leadership` |
-| `/api/cms/[resource]/import` | `POST` | Bulk `.xlsx`/`.xls`/`.csv` import for every CMS section |
+| `/api/cms/[resource]/import` | `POST` | Bulk `.xlsx`/`.xls`/`.csv` import for a single CMS section |
+| `/api/cms/mastersheet/import` | `POST` | All-sections Mastersheet import (multi-tab `.xlsx` or unified `section` CSV/XLSX) |
 | `/api/uploads` | `POST` | Uploads PDFs (`ece-rnc-issues`) and images (`ece-rnc-media` bucket and/or ImageKit CDN) |
 | `/api/admin/users` & `[id]` | `GET`, `POST`, `PATCH` | Admin-only review queue for approving/rejecting/suspending `student_body` accounts |
+
+---
+
+## Mastersheet & Bulk Sheet Upload Format
+
+Both individual section sheet uploads (inside `/admin`) and the all-fields Mastersheet hub (`/admin/mastersheet`) share the same extractor (`src/lib/cms/sheet-templates.ts`) and Zod validator (`src/lib/cms/sheet-validator.ts`).
+
+### Supported Workbook Modes
+1. **Multi-Tab `.xlsx` / `.xls` Workbook (Recommended)**
+   - Create one worksheet tab per section using either canonical names (`issues`, `events`, `news`, `achievements`, `people`, `labs`, `gallery`, `campus`, `leadership`) or friendly tab names (`Echo_Pulse_Issues`, `Event_Schedule`, `Department_News`, `Achievements`, `People_Profiles`, `Labs_Equipment`, `Gallery_Photos`, `Campus_Stories`, `Leadership_Messages`).
+   - Guide/documentation tabs (such as `Overview`, `Upload_Guide`, `Instructions`, `Notes`) are ignored automatically.
+2. **Unified Single-Sheet `.csv` / `.xlsx`**
+   - Include a `section` (or `resource` / `table`) column whose value names the target CMS section (`issues`, `events`, `news`, `achievements`, `people`, `labs`, `gallery`, `campus`, or `leadership`) alongside the columns for that section.
+
+### Smart Extraction & Delimiter Rules
+- **Header Normalization**: Column headers are matched **case-insensitively**, ignore spaces/underscores/punctuation, and strip parenthetical hints such as `(One Per Line)`, `(Comma Separated)`, or `(ece-rnc-issues)` automatically. Leading banner/spacer rows above the column header row are skipped automatically.
+- **List Fields** (`highlights`, `works`, `focusAreas`, `equipment`, `tags`): Separate items with newlines (`Alt+Enter`), semicolons (`;`), pipes (`|`), or commas (`,`).
+- **Paragraph Fields** (`body` in `news` and `campus`; multi-paragraph `message` in `leadership`): Separate paragraphs with newlines (`Alt+Enter`) or pipes (`|`). If `body` is left blank on `news` or `campus`, the extractor falls back cleanly to `summary` / `dek`.
+- **Upsert Keys**: Duplicate keys within the same uploaded sheet are deduplicated cleanly before upsert (`issues` → `slug`, `labs` → `code`, `news` → `slug`, `campus` → `slug`, `leadership` → `stamp`).
+
+### Section Columns & Accepted Header Aliases
+
+| Tab (`canonical` / `friendly`) | Canonical Headers | Also Accepted Friendly Headers | Enum / Format Notes |
+| --- | --- | --- | --- |
+| `issues` / `Echo_Pulse_Issues` | `issueNumber`, `volume`, `title`, `subtitle`, `theme`, `publishedDate`, `seasonLabel`, `pageCount`, `pdfUrl`, `coverImage`, `editorName`, `editorsNote`, `highlights` | `Issue #`, `Issue Title`, `Season / Date`, `PDF URL (ece-rnc-issues)`, `Cover Image URL (ece-rnc-media)`, `Issue Highlights (One Per Line)` | `pageCount`: integer `1–100` (defaults to `8`) |
+| `news` / `Department_News` | `code`, `title`, `category`, `newsType`, `dateLabel`, `authorOrSource`, `summary`, `body`, `tags` | `News Code`, `Headline`, `Section / Sub-label`, `Source / Byline`, `One-Line Summary`, `Full Article Paragraphs (One Per Line)`, `Tags (Comma Separated)` | `category`: `Department` \| `Research` \| `Academic` \| `Alumni & Careers` \| `Lab Notice` |
+| `achievements` / `Achievements` | `title`, `recipient`, `category`, `dateLabel`, `summary`, `tag` | `Achievement Title`, `Recipient / Team & Batch`, `Recognition` | `category`: `Research` \| `Competition` \| `Hardware` \| `Community` |
+| `leadership` / `Leadership_Messages` | `stamp`, `roleTitle`, `personName`, `designation`, `initials`, `accentColor`, `headline`, `message`, `signoff`, `sortOrder` | `Message Code`, `Message Headline`, `Full Message`, `Sign-Off Line`, `Display Order` | `sortOrder`: numeric order (`1, 2, 3...`); `initials` auto-derived if omitted |
+| `people` / `People_Profiles` | `name`, `role`, `category`, `batchOrLab`, `bio`, `works`, `quote`, `photoUrl`, `initials`, `avatarColor` | `Full Name`, `Role / Title`, `Profile Type`, `Bio / About`, `Key Works / Research (One Per Line)`, `Pull Quote`, `Optional Portrait URL` | `category`: `Faculty` \| `Alumni` \| `ECE-RNC Member` \| `Student` |
+| `labs` / `Labs_Equipment` | `code`, `name`, `leadFaculty`, `focusAreas`, `equipment`, `summary`, `recentWork` | `Lab Code`, `Lab Name`, `Focus Areas (Comma Separated)`, `Instruments / Equipment (Comma Separated)`, `Lab Overview`, `Recent Lab Research Highlight` | `code` auto-generated from `name` if omitted |
+| `gallery` / `Gallery_Photos` | `frameCode`, `title`, `caption`, `photographer`, `dateLabel`, `location`, `exposure`, `category`, `imageUrl`, `alt`, `aspect` | `Photo Title`, `Photographer / Credit`, `Category / Collection`, `Photo URL`, `Alt Description` | `aspect`: `wide` \| `tall` \| `square` (defaults to `wide`) |
+| `campus` / `Campus_Stories` | `title`, `dek`, `zoneId`, `category`, `authorName`, `authorRole`, `publishedDate`, `heroImage`, `heroCredit`, `heroAlt`, `pullQuote`, `tags`, `body` | `Story Headline`, `Summary Dek`, `Author / Desk`, `Section / Category`, `Story Photo URL`, `Story Body Paragraphs (One Per Line)`, `Optional Pull Quote` | `zoneId`: `floor2` \| `whiteboard` \| `canteen` \| `department`; `category`: `Campus Life` \| `Department` \| `Hostel & Labs` \| `Culture` |
+| `events` / `Event_Schedule` | `title`, `eventDate`, `location`, `category`, `description`, `highlights`, `image`, `status` | `Event Title`, `Date & Time`, `Venue / Lab`, `Event Summary & Syllabus`, `Highlights (One Per Line)`, `Poster URL / Path` | `category`: `Workshop` \| `Talk` (`Seminar` / `Guest Lecture`) \| `Hackathon` \| `Community`; `status`: `Upcoming` \| `Recap` (`Completed`) |
 
 ---
 

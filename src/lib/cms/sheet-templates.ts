@@ -51,7 +51,16 @@ export const SHEET_TEMPLATES: Record<SheetResourceKey, SheetTemplateSpec> = {
       "editorsNote",
       "highlights",
     ],
-    aliases: ["issues", "issue", "newsletter", "newsletters", "echopulse", "editions", "pdfs"],
+    aliases: [
+      "issues",
+      "issue",
+      "echopulseissues",
+      "echopulse",
+      "newsletter",
+      "newsletters",
+      "editions",
+      "pdfs",
+    ],
     sampleRow: {
       issueNumber: "Issue 03",
       volume: "Vol. 01",
@@ -82,7 +91,7 @@ export const SHEET_TEMPLATES: Record<SheetResourceKey, SheetTemplateSpec> = {
       "image",
       "status",
     ],
-    aliases: ["events", "event", "schedule", "eventsschedule", "workshops"],
+    aliases: ["events", "event", "eventschedule", "schedule", "eventsschedule", "workshops"],
     sampleRow: {
       title: "Analog Bench Soldering Jam",
       eventDate: "May 22, 2026 · 5:30 PM",
@@ -155,7 +164,7 @@ export const SHEET_TEMPLATES: Record<SheetResourceKey, SheetTemplateSpec> = {
       "initials",
       "avatarColor",
     ],
-    aliases: ["people", "person", "faculty", "alumni", "members", "directory", "team"],
+    aliases: ["people", "person", "peopleprofiles", "faculty", "alumni", "members", "directory", "team"],
     sampleRow: {
       name: "Dr. R. K. Mohanty",
       role: "Associate Professor · RF & Microwave",
@@ -183,7 +192,7 @@ export const SHEET_TEMPLATES: Record<SheetResourceKey, SheetTemplateSpec> = {
       "summary",
       "recentWork",
     ],
-    aliases: ["labs", "lab", "research", "researchlabs", "facultylabs"],
+    aliases: ["labs", "lab", "labsequipment", "research", "researchlabs", "facultylabs"],
     sampleRow: {
       code: "LAB // 05",
       name: "Photonic & Optoelectronics Lab",
@@ -211,7 +220,7 @@ export const SHEET_TEMPLATES: Record<SheetResourceKey, SheetTemplateSpec> = {
       "alt",
       "aspect",
     ],
-    aliases: ["gallery", "galleryitems", "photos", "photographs", "media"],
+    aliases: ["gallery", "galleryphotos", "galleryitems", "photos", "photographs", "media"],
     sampleRow: {
       frameCode: "08A",
       title: "Midnight Oscilloscope Sweep",
@@ -304,15 +313,133 @@ export const MASTER_UNIFIED_HEADERS: string[] = Array.from(
 );
 
 const HEADER_MATCH_HINTS: Record<SheetResourceKey, string[]> = {
-  issues: ["issuenumber", "issue", "title", "subtitle", "publisheddate", "pdfurl", "pdf", "volume"],
-  events: ["title", "eventdate", "date", "location", "venue", "category", "description", "status"],
-  news: ["title", "code", "category", "newstype", "datelabel", "authororsource", "summary", "body"],
-  achievements: ["title", "recipient", "winner", "category", "datelabel", "summary", "tag"],
-  people: ["name", "fullname", "role", "designation", "category", "batchorlab", "bio", "works", "photourl"],
-  labs: ["code", "name", "labname", "leadfaculty", "faculty", "focusareas", "equipment", "summary", "recentwork"],
-  gallery: ["framecode", "title", "caption", "photographer", "imageurl", "image", "location", "aspect"],
-  campus: ["title", "dek", "zoneid", "zone", "category", "authorname", "heroimage", "body"],
-  leadership: ["stamp", "roletitle", "personname", "designation", "headline", "message", "signoff"],
+  issues: [
+    "issuenumber",
+    "issue",
+    "issuetitle",
+    "title",
+    "subtitle",
+    "publisheddate",
+    "seasondate",
+    "pdfurl",
+    "pdf",
+    "volume",
+  ],
+  events: [
+    "title",
+    "eventtitle",
+    "eventdate",
+    "datetime",
+    "date",
+    "location",
+    "venuelab",
+    "venue",
+    "category",
+    "description",
+    "eventsummarysyllabus",
+    "status",
+  ],
+  news: [
+    "title",
+    "headline",
+    "code",
+    "newscode",
+    "category",
+    "newstype",
+    "sectionsublabel",
+    "datelabel",
+    "authororsource",
+    "sourcebyline",
+    "summary",
+    "onelinesummary",
+    "body",
+    "fullarticleparagraphs",
+  ],
+  achievements: [
+    "title",
+    "achievementtitle",
+    "recipient",
+    "recipientteambatch",
+    "winner",
+    "category",
+    "datelabel",
+    "summary",
+    "tag",
+    "recognition",
+  ],
+  people: [
+    "name",
+    "fullname",
+    "role",
+    "roletitle",
+    "designation",
+    "category",
+    "profiletype",
+    "batchorlab",
+    "bio",
+    "bioabout",
+    "works",
+    "keyworksresearch",
+    "photourl",
+    "optionalportraiturl",
+  ],
+  labs: [
+    "code",
+    "labcode",
+    "name",
+    "labname",
+    "leadfaculty",
+    "faculty",
+    "focusareas",
+    "equipment",
+    "instrumentsequipment",
+    "summary",
+    "laboverview",
+    "recentwork",
+    "recentlabresearchhighlight",
+  ],
+  gallery: [
+    "framecode",
+    "title",
+    "phototitle",
+    "caption",
+    "photographer",
+    "photographercredit",
+    "imageurl",
+    "photourl",
+    "image",
+    "location",
+    "aspect",
+  ],
+  campus: [
+    "title",
+    "storyheadline",
+    "dek",
+    "summarydek",
+    "zoneid",
+    "zone",
+    "category",
+    "sectioncategory",
+    "authorname",
+    "authordesk",
+    "heroimage",
+    "storyphotourl",
+    "body",
+    "storybodyparagraphs",
+  ],
+  leadership: [
+    "stamp",
+    "messagecode",
+    "roletitle",
+    "personname",
+    "designation",
+    "headline",
+    "messageheadline",
+    "message",
+    "fullmessage",
+    "signoff",
+    "signoffline",
+  ],
 };
 
 function cleanCell(value: unknown): string {
@@ -325,6 +452,7 @@ function cleanCell(value: unknown): string {
 function cleanHeaderKey(raw: string): string {
   return raw
     .replace(/^\uFEFF/, "")
+    .replace(/\([^)]*\)/g, " ")
     .toLowerCase()
     .replace(/[^a-z0-9]/g, "");
 }
@@ -563,8 +691,22 @@ function canonicalizeCampusCategory(
   const v = raw.toLowerCase();
   if (v.includes("hostel") || v.includes("lab")) return "Hostel & Labs";
   if (v.includes("cult") || v.includes("fest") || v.includes("art")) return "Culture";
-  if (v.includes("dept") || v.includes("depart")) return "Department";
+  if (v.includes("dept") || v.includes("depart") || v.includes("ece")) return "Department";
   return "Campus Life";
+}
+
+function isGuideOrMetaTab(tabName: string): boolean {
+  const clean = cleanHeaderKey(tabName);
+  return [
+    "overview",
+    "guide",
+    "instruction",
+    "readme",
+    "fields",
+    "help",
+    "notes",
+    "reference",
+  ].some((token) => clean.includes(token));
 }
 
 export function normalizeSheetRowForResource(
@@ -580,6 +722,7 @@ export function normalizeSheetRowForResource(
       const theme =
         getField(n, "theme", "topic", "focus") || "ECE Community & Engineering";
       const rawSubtitle = getField(n, "subtitle", "subTitle", "dek", "description", "tagline");
+      const seasonDate = getField(n, "seasonDate", "season_date");
       return {
         issueNumber: getField(n, "issueNumber", "issue_number", "issue", "issueNo", "edition"),
         volume: getField(n, "volume", "vol") || "Vol. 01",
@@ -588,12 +731,16 @@ export function normalizeSheetRowForResource(
         theme,
         publishedDate:
           getField(n, "publishedDate", "published_date", "date", "releaseDate", "dateLabel") ||
+          seasonDate ||
           "Current Edition",
-        seasonLabel: getField(n, "seasonLabel", "season_label", "season", "term") || "Spring",
+        seasonLabel:
+          getField(n, "seasonLabel", "season_label", "season", "term") ||
+          seasonDate ||
+          "Spring",
         pageCount: Math.min(100, Math.max(1, parsePositiveInt(getField(n, "pageCount", "page_count", "pages", "noOfPages"), 8))),
         pdfUrl: getField(n, "pdfUrl", "pdf_url", "pdf", "pdfLink", "fileUrl", "documentUrl", "url"),
         coverImage:
-          getField(n, "coverImage", "cover_image", "cover", "coverUrl", "thumbnail", "imageUrl", "image") ||
+          getField(n, "coverImage", "coverImageUrl", "cover_image", "cover", "coverUrl", "thumbnail", "imageUrl", "image") ||
           "/images/cover-issue-02.svg",
         editorName:
           getField(n, "editorName", "editor_name", "editor", "chiefEditor", "author") ||
@@ -602,36 +749,40 @@ export function normalizeSheetRowForResource(
           getField(n, "editorsNote", "editors_note", "note", "editorialNote", "summary", "description") ||
           rawSubtitle ||
           "Editorial digest from the Department of Electronics & Communication Engineering.",
-        highlights: splitList(getField(n, "highlights", "keyHighlights", "topics")),
+        highlights: splitList(getField(n, "highlights", "issueHighlights", "keyHighlights", "topics")),
       };
     }
 
     case "events":
       return {
         title: getField(n, "title", "eventName", "eventTitle", "name"),
-        eventDate: getField(n, "eventDate", "event_date", "date", "dateTime", "schedule"),
-        location: getField(n, "location", "venue", "place", "room") || "ECE Department",
+        eventDate: getField(n, "eventDate", "event_date", "dateTime", "date", "schedule"),
+        location: getField(n, "location", "venueLab", "venue", "place", "room") || "ECE Department",
         category: canonicalizeEventCategory(getField(n, "category", "type")),
-        description: getField(n, "description", "summary", "details", "about", "dek"),
+        description: getField(n, "description", "eventSummarySyllabus", "summary", "details", "about", "dek"),
         highlights: splitList(getField(n, "highlights", "takeaways", "agenda")),
         image:
-          getField(n, "image", "imageUrl", "image_url", "poster", "banner", "photoUrl") ||
+          getField(n, "image", "posterUrlPath", "posterUrl", "imageUrl", "image_url", "poster", "banner", "photoUrl") ||
           "/images/story-hardware-hack.svg",
         status: canonicalizeEventStatus(getField(n, "status", "state")),
       };
 
     case "news": {
-      const summary = getField(n, "summary", "dek", "excerpt", "brief", "description");
-      const bodyList = splitList(getField(n, "body", "content", "details", "article", "paragraphs"), true);
+      const summary = getField(n, "summary", "oneLineSummary", "dek", "excerpt", "brief", "description");
+      const bodyList = splitList(
+        getField(n, "body", "fullArticleParagraphs", "paragraphs", "content", "details", "article"),
+        true,
+      );
       return {
         code: getField(n, "code", "newsCode", "ref") || `NEWS // ${rowIndex + 1}`,
         title: getField(n, "title", "headline", "subject"),
         category: canonicalizeNewsCategory(getField(n, "category")),
         newsType:
-          getField(n, "newsType", "news_type", "type", "subCategory") || "Department Dispatch",
+          getField(n, "newsType", "news_type", "sectionSubLabel", "subLabel", "type", "subCategory") ||
+          "Department Dispatch",
         dateLabel: getField(n, "dateLabel", "date_label", "date", "publishedDate") || "Latest",
         authorOrSource:
-          getField(n, "authorOrSource", "author_or_source", "source", "author", "issuedBy") ||
+          getField(n, "authorOrSource", "author_or_source", "sourceByline", "source", "byline", "author", "issuedBy") ||
           "ECE Department",
         summary,
         body: bodyList.length > 0 ? bodyList : summary ? [summary] : [],
@@ -641,12 +792,12 @@ export function normalizeSheetRowForResource(
 
     case "achievements":
       return {
-        title: getField(n, "title", "award", "achievement", "headline"),
-        recipient: getField(n, "recipient", "recipientName", "winner", "student", "team", "name"),
+        title: getField(n, "title", "achievementTitle", "award", "achievement", "headline"),
+        recipient: getField(n, "recipient", "recipientTeamBatch", "recipientName", "winner", "student", "team", "name"),
         category: canonicalizeAchievementCategory(getField(n, "category", "type")),
         dateLabel: getField(n, "dateLabel", "date_label", "date", "month", "year") || "Current Year",
         summary: getField(n, "summary", "description", "details", "about"),
-        tag: getField(n, "tag", "badge", "rank", "recognition") || "Recognition",
+        tag: getField(n, "tag", "recognition", "badge", "rank") || "Recognition",
       };
 
     case "people": {
@@ -660,18 +811,18 @@ export function normalizeSheetRowForResource(
         .toUpperCase();
       return {
         name,
-        role: getField(n, "role", "designation", "title", "position"),
-        category: canonicalizePersonCategory(getField(n, "category", "group", "type")),
+        role: getField(n, "role", "roleTitle", "designation", "title", "position"),
+        category: canonicalizePersonCategory(getField(n, "category", "profileType", "group", "type")),
         batchOrLab:
           getField(n, "batchOrLab", "batch_or_lab", "batch", "lab", "department", "classYear") ||
           "ECE Department",
         bio:
-          getField(n, "bio", "biography", "summary", "about", "researchInterests", "description") ||
+          getField(n, "bio", "bioAbout", "biography", "summary", "about", "researchInterests", "description") ||
           "Member of the ECE NIT Rourkela community.",
-        works: splitList(getField(n, "works", "publications", "projects", "keyWorks", "research")),
-        quote: getField(n, "quote", "motto", "tagline", "message") || "Building with the ECE-RNC community.",
+        works: splitList(getField(n, "works", "keyWorksResearch", "keyWorks", "publications", "projects", "research")),
+        quote: getField(n, "quote", "pullQuote", "motto", "tagline", "message") || "Building with the ECE-RNC community.",
         photoUrl:
-          getField(n, "photoUrl", "photo_url", "imageUrl", "image_url", "photo", "avatar", "image") ||
+          getField(n, "photoUrl", "optionalPortraitUrl", "portraitUrl", "photo_url", "imageUrl", "image_url", "photo", "avatar", "image") ||
           undefined,
         initials: (getField(n, "initials") || fallbackInitials || "EC").slice(0, 4).toUpperCase(),
         avatarColor: normalizeHexColor(getField(n, "avatarColor", "avatar_color", "color")),
@@ -687,50 +838,55 @@ export function normalizeSheetRowForResource(
         name,
         leadFaculty: getField(n, "leadFaculty", "lead_faculty", "faculty", "facultyInCharge", "head", "pi"),
         focusAreas: splitList(getField(n, "focusAreas", "focus_areas", "areas", "topics", "researchAreas")),
-        equipment: splitList(getField(n, "equipment", "instruments", "tools", "facilities")),
-        summary: getField(n, "summary", "description", "about"),
+        equipment: splitList(getField(n, "equipment", "instrumentsEquipment", "instruments", "tools", "facilities")),
+        summary: getField(n, "summary", "labOverview", "overview", "description", "about"),
         recentWork:
-          getField(n, "recentWork", "recent_work", "recent", "publications", "highlights") ||
+          getField(n, "recentWork", "recentLabResearchHighlight", "recent_work", "recent", "publications", "highlights") ||
           "Ongoing departmental lab projects and instrumentation studies.",
       };
     }
 
     case "gallery": {
-      const title = getField(n, "title", "captionTitle", "name");
+      const title = getField(n, "title", "photoTitle", "captionTitle", "name");
       const caption = getField(n, "caption", "description", "summary", "details") || title;
       return {
         frameCode: getField(n, "frameCode", "frame_code", "frame", "code") || `0${rowIndex + 1}A`,
         title,
         caption,
-        photographer: getField(n, "photographer", "credit", "by", "clickedBy") || "ECE-RNC Media",
+        photographer: getField(n, "photographer", "photographerCredit", "credit", "by", "clickedBy") || "ECE-RNC Media",
         dateLabel: getField(n, "dateLabel", "date_label", "date", "takenOn") || "Current Term",
         location: getField(n, "location", "place", "venue") || "ECE Block",
         exposure: getField(n, "exposure", "camera", "film") || "35mm Film Scan",
-        category: getField(n, "category", "album", "tag") || "Campus Life",
-        imageUrl: getField(n, "imageUrl", "image_url", "image", "url", "photoUrl", "src"),
-        alt: getField(n, "alt", "altText") || title || "ECE gallery photograph",
+        category: getField(n, "category", "categoryCollection", "collection", "album", "tag") || "Campus Life",
+        imageUrl: getField(n, "imageUrl", "photoUrl", "image_url", "image", "url", "src"),
+        alt: getField(n, "alt", "altDescription", "altText") || title || "ECE gallery photograph",
         aspect: canonicalizeGalleryAspect(getField(n, "aspect", "orientation")),
       };
     }
 
     case "campus": {
-      const dek = getField(n, "dek", "summary", "subtitle", "excerpt", "description");
-      const bodyList = splitList(getField(n, "body", "content", "story", "paragraphs"), true);
+      const dek = getField(n, "dek", "summaryDek", "summary", "subtitle", "excerpt", "description");
+      const bodyList = splitList(
+        getField(n, "body", "storyBodyParagraphs", "paragraphs", "content", "story"),
+        true,
+      );
       return {
-        title: getField(n, "title", "headline", "storyTitle"),
+        title: getField(n, "title", "storyHeadline", "headline", "storyTitle"),
         dek,
         zoneId: canonicalizeCampusZone(getField(n, "zoneId", "zone_id", "zone")),
-        category: canonicalizeCampusCategory(getField(n, "category")),
-        authorName: getField(n, "authorName", "author_name", "author", "writer") || "ECE-RNC Desk",
+        category: canonicalizeCampusCategory(getField(n, "category", "sectionCategory", "section")),
+        authorName:
+          getField(n, "authorName", "author_name", "authorDesk", "desk", "author", "writer") ||
+          "ECE-RNC Desk",
         authorRole:
           getField(n, "authorRole", "author_role", "role", "batch") || "Student Contributor",
-        publishedDate: getField(n, "publishedDate", "published_date", "date") || "Current Term",
+        publishedDate: getField(n, "publishedDate", "published_date", "dateLabel", "date") || "Current Term",
         heroImage:
-          getField(n, "heroImage", "hero_image", "imageUrl", "image", "coverImage") ||
+          getField(n, "heroImage", "storyPhotoUrl", "photoUrl", "hero_image", "imageUrl", "image", "coverImage") ||
           "/images/gallery-campus-dawn.svg",
         heroCredit: getField(n, "heroCredit", "hero_credit", "credit", "photographer") || "ECE-RNC",
         heroAlt: getField(n, "heroAlt", "hero_alt", "alt") || "Campus story illustration",
-        pullQuote: getField(n, "pullQuote", "pull_quote", "quote") || undefined,
+        pullQuote: getField(n, "pullQuote", "optionalPullQuote", "pull_quote", "quote") || undefined,
         tags: splitList(getField(n, "tags", "keywords")),
         body: bodyList.length > 0 ? bodyList : dek ? [dek] : [],
       };
@@ -739,7 +895,10 @@ export function normalizeSheetRowForResource(
     case "leadership": {
       const roleTitle = getField(n, "roleTitle", "role_title", "role", "position");
       const personName = getField(n, "personName", "person_name", "name", "author");
-      const sortOrder = parsePositiveInt(getField(n, "sortOrder", "sort_order", "order", "rank"), rowIndex + 1);
+      const sortOrder = parsePositiveInt(
+        getField(n, "sortOrder", "displayOrder", "sort_order", "order", "rank"),
+        rowIndex + 1,
+      );
       const fallbackInitials = personName
         .split(/\s+/)
         .filter(Boolean)
@@ -749,16 +908,16 @@ export function normalizeSheetRowForResource(
         .toUpperCase();
       return {
         stamp:
-          getField(n, "stamp", "code", "tag") ||
+          getField(n, "stamp", "messageCode", "code", "tag") ||
           `${String(sortOrder).padStart(2, "0")} // ${(roleTitle || "LEADERSHIP").toUpperCase()}`,
         roleTitle,
         personName,
         designation: getField(n, "designation", "title", "department") || roleTitle,
         initials: (getField(n, "initials") || fallbackInitials || "EC").slice(0, 4).toUpperCase(),
         accentColor: normalizeHexColor(getField(n, "accentColor", "accent_color", "color")),
-        headline: getField(n, "headline", "title", "subject"),
-        message: getField(n, "message", "body", "text", "quote"),
-        signoff: getField(n, "signoff", "sign_off", "closing") || "Stay curious.",
+        headline: getField(n, "headline", "messageHeadline", "title", "subject"),
+        message: getField(n, "message", "fullMessage", "body", "text", "quote"),
+        signoff: getField(n, "signoff", "signOffLine", "sign_off", "closing") || "Stay curious.",
         sortOrder,
       };
     }
@@ -801,8 +960,7 @@ export function extractMastersheetFromArrayBuffer(
   // Check first if tabs directly map to CMS resources (multi-tab workbook)
   const directTabMatches: { tabName: string; resource: SheetResourceKey }[] = [];
   for (const tabName of workbook.SheetNames) {
-    const cleanTab = cleanHeaderKey(tabName);
-    if (["overview", "guide", "instructions", "readme", "fields"].includes(cleanTab)) {
+    if (isGuideOrMetaTab(tabName)) {
       ignoredTabs.push(tabName);
       continue;
     }
@@ -840,8 +998,7 @@ export function extractMastersheetFromArrayBuffer(
 
   // Otherwise parse as unified mastersheet(s) containing a `section` / `resource` / `table` column
   for (const tabName of workbook.SheetNames) {
-    const cleanTab = cleanHeaderKey(tabName);
-    if (["overview", "guide", "instructions", "readme", "fields"].includes(cleanTab)) {
+    if (isGuideOrMetaTab(tabName)) {
       ignoredTabs.push(tabName);
       continue;
     }

@@ -14,6 +14,7 @@ import {
 import {
   buildCsvTemplate,
   extractRowsFromWorksheet,
+  resolveSheetTabResource,
   SHEET_TEMPLATES,
   type SheetResourceKey,
 } from "@/lib/cms/sheet-templates";
@@ -78,9 +79,7 @@ export function SheetUploadPanel({
       // Prefer a matching named sheet if uploading from a multi-tab workbook, else first tab
       const matchedTab =
         workbook.SheetNames.find(
-          (name) =>
-            name.toLowerCase().replace(/[^a-z0-9]/g, "") === resource ||
-            spec.aliases.includes(name.toLowerCase().replace(/[^a-z0-9]/g, "")),
+          (name) => resolveSheetTabResource(name) === resource,
         ) ?? workbook.SheetNames[0];
 
       if (!matchedTab) {

@@ -1,7 +1,9 @@
+import { Suspense } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { siteConfig } from "@/config/site";
 import { getPublicIssues } from "@/lib/server/cms-repository";
+import { TeamPortalLink } from "./TeamPortalLink";
 
 export async function SiteFooter() {
   const issues = await getPublicIssues();
@@ -141,9 +143,18 @@ export async function SiteFooter() {
             <Link href="/contribute" className="hover:text-ink">
               Submit Draft / Nominate
             </Link>
-            <Link href="/admin/login" className="hover:text-ink">
-              Admin &amp; Student Body Login
-            </Link>
+            <Suspense
+              fallback={
+                <Link href="/admin/login" className="hover:text-ink">
+                  Team Login
+                </Link>
+              }
+            >
+              <TeamPortalLink
+                showIcon={false}
+                className="inline-flex items-center gap-1 hover:text-ink"
+              />
+            </Suspense>
           </div>
         </div>
       </div>

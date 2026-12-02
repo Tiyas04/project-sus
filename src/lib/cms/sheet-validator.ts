@@ -8,7 +8,7 @@ import {
   cmsLeadershipSchema,
   cmsNewsSchema,
   cmsPersonSchema,
-} from "@/lib/validation/forms";
+} from "../validation/forms";
 import {
   normalizeSheetRowForResource,
   slugifySheetText,

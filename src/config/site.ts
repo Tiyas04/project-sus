@@ -56,8 +56,6 @@ export const siteConfig: SiteConfig = {
     { label: "Submit Draft", href: "/contribute" },
     { label: "About Us", href: "/#about-us" },
     { label: "Contact", href: "/contact" },
-    { label: "Editorial Login", href: "/admin/login" },
-    { label: "Editorial Studio", href: "/admin" },
   ],
   editorialStatuses: [
     "Unreviewed draft",

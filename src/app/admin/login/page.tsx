@@ -1,6 +1,6 @@
 "use client";
 
-import { Suspense, useState, type FormEvent } from "react";
+import { Suspense, useEffect, useState, type FormEvent } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Clock, Lock, UserPlus } from "lucide-react";
 import { SectionLabel } from "@/components/editorial/SectionLabel";
@@ -52,6 +52,22 @@ function AdminLoginContent() {
   });
   const [submitting, setSubmitting] = useState(false);
   const [googleBusy, setGoogleBusy] = useState(false);
+
+  useEffect(() => {
+    if (urlStatus) return;
+    let active = true;
+    fetch("/api/auth/me?optional=1", { cache: "no-store" })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data: { user?: unknown } | null) => {
+        if (active && data?.user) {
+          router.replace("/admin");
+        }
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, [router, urlStatus]);
 
   const [reqForm, setReqForm] = useState({
     name: "",

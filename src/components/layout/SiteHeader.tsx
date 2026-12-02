@@ -5,10 +5,11 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { Menu, X, FileText, PenSquare, Shield } from "lucide-react";
+import { Menu, X, FileText, PenSquare } from "lucide-react";
 import { EASE_RETRO } from "@/components/motion/MotionPrimitives";
 import { siteConfig } from "@/config/site";
 import { RetroThemeSwitcher } from "./RetroThemeSwitcher";
+import { TeamPortalLink } from "./TeamPortalLink";
 
 export function SiteHeader() {
   const pathname = usePathname();
@@ -45,13 +46,9 @@ export function SiteHeader() {
               <FileText className="h-3 w-3" />
               <span>{siteConfig.newsletterName}</span>
             </Link>
-            <Link
-              href="/admin/login"
+            <TeamPortalLink
               className="inline-flex items-center gap-1 text-paper-deep transition hover:text-mustard"
-            >
-              <Shield className="h-3 w-3" />
-              <span>Team Login</span>
-            </Link>
+            />
           </div>
         </div>
       </div>
