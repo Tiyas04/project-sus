@@ -1,9 +1,11 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
   CheckCircle2,
+  FileSpreadsheet,
   FileText,
   Image as ImageIcon,
   LogOut,
@@ -547,6 +549,13 @@ export function AdminWorkspace({
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
+          <Link
+            href="/admin/mastersheet"
+            className="inline-flex items-center gap-1.5 border-2 border-ink bg-theme-secondary px-3 py-2 font-mono text-xs font-bold uppercase text-theme-secondary-fg transition-colors hover:bg-orange"
+          >
+            <FileSpreadsheet className="h-3.5 w-3.5" />
+            Mastersheet Upload
+          </Link>
           <button
             type="button"
             onClick={handleRotateJwt}

@@ -1,18 +1,34 @@
 "use client";
 
-import { useState } from "react";
+import Link from "next/link";
+import { useState, type ChangeEvent } from "react";
 import * as XLSX from "xlsx";
-import { Download, FileSpreadsheet, Upload } from "lucide-react";
+import {
+  AlertTriangle,
+  CheckCircle2,
+  Download,
+  FileSpreadsheet,
+  Layers,
+  Upload,
+} from "lucide-react";
 import {
   buildCsvTemplate,
+  extractRowsFromWorksheet,
   SHEET_TEMPLATES,
   type SheetResourceKey,
 } from "@/lib/cms/sheet-templates";
+import { validateBatchForResource } from "@/lib/cms/sheet-validator";
 
 interface SheetUploadPanelProps {
   resource: SheetResourceKey;
   onImported: () => Promise<void> | void;
   onStatus: (status: { kind: "ok" | "err"; text: string }) => void;
+}
+
+function formatCellValue(val: unknown): string {
+  if (Array.isArray(val)) return val.join("; ");
+  if (val === undefined || val === null) return "";
+  return String(val);
 }
 
 export function SheetUploadPanel({
@@ -23,6 +39,10 @@ export function SheetUploadPanel({
   const spec = SHEET_TEMPLATES[resource];
   const [fileName, setFileName] = useState<string>("");
   const [parsedRows, setParsedRows] = useState<Record<string, unknown>[]>([]);
+  const [previews, setPreviews] = useState<
+    { rowNumber: number; normalized: Record<string, unknown>; error?: string }[]
+  >([]);
+  const [validCount, setValidCount] = useState(0);
   const [importing, setImporting] = useState(false);
 
   function handleDownloadCsvTemplate() {
@@ -45,28 +65,47 @@ export function SheetUploadPanel({
     XLSX.writeFile(wb, `ece-rnc-${resource}-template.xlsx`);
   }
 
-  async function handleFileSelect(file: File) {
+  async function handleFileSelect(e: ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0];
+    // Reset input value so re-uploading the modified file fires onChange
+    e.target.value = "";
+    if (!file) return;
+
     try {
       const buf = await file.arrayBuffer();
       const workbook = XLSX.read(buf, { type: "array" });
-      const sheetName = workbook.SheetNames[0];
-      if (!sheetName) {
+
+      // Prefer a matching named sheet if uploading from a multi-tab workbook, else first tab
+      const matchedTab =
+        workbook.SheetNames.find(
+          (name) =>
+            name.toLowerCase().replace(/[^a-z0-9]/g, "") === resource ||
+            spec.aliases.includes(name.toLowerCase().replace(/[^a-z0-9]/g, "")),
+        ) ?? workbook.SheetNames[0];
+
+      if (!matchedTab) {
         onStatus({ kind: "err", text: "The selected sheet has no tabs." });
         return;
       }
-      const rows = XLSX.utils.sheet_to_json<Record<string, unknown>>(
-        workbook.Sheets[sheetName],
-        { defval: "" },
-      );
+
+      const rows = extractRowsFromWorksheet(workbook.Sheets[matchedTab], resource);
       if (rows.length === 0) {
-        onStatus({ kind: "err", text: "No data rows found in uploaded sheet." });
+        onStatus({
+          kind: "err",
+          text: "No data rows found in uploaded sheet. Verify headers and non-empty rows.",
+        });
         return;
       }
+
+      const validated = validateBatchForResource(resource, rows);
       setFileName(file.name);
       setParsedRows(rows);
+      setPreviews(validated.previews);
+      setValidCount(validated.validRows.length);
+
       onStatus({
-        kind: "ok",
-        text: `Extracted ${rows.length} row(s) from ${file.name}. Review preview and click Import.`,
+        kind: validated.validRows.length > 0 ? "ok" : "err",
+        text: `Extracted ${rows.length} row(s) from "${matchedTab}" (${validated.validRows.length} valid, ${validated.errors.length} need fixes).`,
       });
     } catch {
       onStatus({
@@ -77,7 +116,7 @@ export function SheetUploadPanel({
   }
 
   async function handleImport() {
-    if (parsedRows.length === 0) return;
+    if (parsedRows.length === 0 || validCount === 0) return;
     setImporting(true);
     try {
       const res = await fetch(`/api/cms/${resource}/import`, {
@@ -94,6 +133,8 @@ export function SheetUploadPanel({
         return;
       }
       setParsedRows([]);
+      setPreviews([]);
+      setValidCount(0);
       setFileName("");
       await onImported();
       const skipMsg =
@@ -111,7 +152,8 @@ export function SheetUploadPanel({
     }
   }
 
-  const previewHeaders = spec.headers.slice(0, 4);
+  const previewHeaders = spec.headers.slice(0, 5);
+  const firstError = previews.find((p) => p.error)?.error;
 
   return (
     <div className="space-y-3 border-2 border-ink bg-paper p-5 shadow-[4px_4px_0_#2A1B18]">
@@ -125,6 +167,13 @@ export function SheetUploadPanel({
         </div>
 
         <div className="flex flex-wrap gap-2">
+          <Link
+            href="/admin/mastersheet"
+            className="inline-flex items-center gap-1 border border-ink bg-theme-primary px-2.5 py-1 font-mono text-[10px] font-bold uppercase text-theme-primary-fg hover:bg-ink"
+          >
+            <Layers className="h-3 w-3" />
+            Mastersheet Hub
+          </Link>
           <button
             type="button"
             onClick={handleDownloadCsvTemplate}
@@ -152,33 +201,38 @@ export function SheetUploadPanel({
             type="file"
             accept=".xlsx,.xls,.csv"
             className="hidden"
-            onChange={(e) => {
-              const f = e.target.files?.[0];
-              if (f) handleFileSelect(f);
-            }}
+            onChange={handleFileSelect}
           />
         </label>
 
         {parsedRows.length > 0 && (
           <button
             type="button"
-            disabled={importing}
+            disabled={importing || validCount === 0}
             onClick={handleImport}
             className="inline-flex items-center gap-1.5 border-2 border-ink bg-teal px-4 py-2 font-mono text-xs font-bold uppercase text-warm-white hover:bg-ink disabled:opacity-60"
           >
             {importing
               ? "Importing Rows..."
-              : `Export & Import ${parsedRows.length} Row(s) to Database`}
+              : `Import ${validCount} Valid Row(s) to Database`}
           </button>
         )}
       </div>
 
-      {parsedRows.length > 0 && (
+      {firstError && (
+        <div className="flex items-start gap-2 border border-red bg-red/10 px-3 py-2 font-mono text-[11px] text-red">
+          <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0" />
+          <span>{firstError}</span>
+        </div>
+      )}
+
+      {previews.length > 0 && (
         <div className="overflow-x-auto border border-ink bg-warm-white">
           <table className="w-full text-left font-mono text-[11px]">
             <thead className="border-b border-ink bg-paper-deep text-ink">
               <tr>
                 <th className="px-2 py-1.5">#</th>
+                <th className="px-2 py-1.5 uppercase">Status</th>
                 {previewHeaders.map((h) => (
                   <th key={h} className="px-2 py-1.5 uppercase">
                     {h}
@@ -187,21 +241,40 @@ export function SheetUploadPanel({
               </tr>
             </thead>
             <tbody className="divide-y divide-rule">
-              {parsedRows.slice(0, 5).map((row, idx) => (
-                <tr key={idx}>
-                  <td className="px-2 py-1.5 text-ink-muted">{idx + 1}</td>
+              {previews.slice(0, 6).map((item) => (
+                <tr key={item.rowNumber}>
+                  <td className="px-2 py-1.5 text-ink-muted">{item.rowNumber}</td>
+                  <td className="px-2 py-1.5">
+                    {item.error ? (
+                      <span
+                        title={item.error}
+                        className="inline-flex items-center gap-1 text-red"
+                      >
+                        <AlertTriangle className="h-3 w-3" />
+                        Fix
+                      </span>
+                    ) : (
+                      <span className="inline-flex items-center gap-1 text-teal">
+                        <CheckCircle2 className="h-3 w-3" />
+                        OK
+                      </span>
+                    )}
+                  </td>
                   {previewHeaders.map((h) => (
-                    <td key={h} className="max-w-[180px] truncate px-2 py-1.5 text-ink">
-                      {String(row[h] ?? row[h.toLowerCase()] ?? "")}
+                    <td
+                      key={h}
+                      className="max-w-[180px] truncate px-2 py-1.5 text-ink"
+                    >
+                      {formatCellValue(item.normalized[h])}
                     </td>
                   ))}
                 </tr>
               ))}
             </tbody>
           </table>
-          {parsedRows.length > 5 && (
+          {previews.length > 6 && (
             <p className="border-t border-rule px-2 py-1 font-mono text-[10px] text-ink-muted">
-              Showing first 5 of {parsedRows.length} extracted rows.
+              Showing first 6 of {previews.length} extracted rows.
             </p>
           )}
         </div>
